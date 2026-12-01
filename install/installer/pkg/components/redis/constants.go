@@ -14,11 +14,11 @@ const (
 	RegistryImage = "chainguard/redis"
 
 	ContainerName = "redis"
-	ImageDigest   = "sha256:0cd153cbb3d09fc56eeb4c3b6097ef6f264cd5eb55383d464ecb9bb92bd0fb36"
+	ImageDigest   = "sha256:08a5d418c1418a963413f143ff6c01d57d60497cd6cc4b133e969551afb3030e"
 
 	ExporterRegistryRepo  = "quay.io"
 	ExporterRegistryImage = "oliver006/redis_exporter"
-	ExporterImageDigest   = "sha256:2b68665248d909bb25de9d175c648932a8c358ba143e5dbed1eb48f91cc9d2e1"
+	ExporterImageDigest   = "sha256:2c0cdc2452096b5af460d870e72fa6ee2ebb971780f443a616885685d2c0ebad"
 
 	ExporterContainerName = "exporter"
 	ExporterPortName      = "exporter"
