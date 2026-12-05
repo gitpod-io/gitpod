@@ -53,6 +53,15 @@ sbom:
         vulnerable DTLS handshake implementation is not shipped or reachable in
         these artifacts. Upstream has no patched v2 release; remove this ignore if
         DTLS becomes a runtime dependency or a patched v2 release becomes available.
+    - vulnerability: GHSA-hhpj-h56m-9f2p
+      reason: |
+        github.com/pion/dtls/v2 is present only through registry-facade tests that
+        start an embedded Kubo node. It is absent from the non-test dependency
+        graphs and linked binaries for registry-facade and blobserve, so the
+        vulnerable DTLS session resumption implementation is not shipped or
+        reachable in these artifacts. Upstream has no patched v2 release; remove
+        this ignore if DTLS becomes a runtime dependency or a patched v2 release
+        becomes available.
     - vulnerability: GO-2026-4858
       reason: |
         This is a false positive for ghcr.io/gitpod-io/buildkit:v0.20.1-gitpod.8.
