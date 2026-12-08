@@ -10,7 +10,8 @@ const expect = chai.expect;
 
 import { GitlabContextParser } from "./gitlab-context-parser";
 import { User } from "@gitpod/gitpod-protocol";
-import { ContainerModule, Container } from "inversify";
+import { ContainerModule, Container, injectable } from "inversify";
+import { RateLimiterMemory, RateLimiterQueue } from "rate-limiter-flexible";
 import { DevData } from "../dev/dev-data";
 import { GitLabApi, GitLab } from "./api";
 import { AuthProviderParams } from "../auth/auth-provider";
@@ -20,7 +21,18 @@ import { TokenProvider } from "../user/token-provider";
 import { HostContextProvider } from "../auth/host-context-provider";
 import { ifEnvVarNotSet } from "@gitpod/gitpod-protocol/lib/util/skip-if";
 
-@suite(timeout(10000), retries(2), skip(ifEnvVarNotSet("GITPOD_TEST_TOKEN_GITLAB")))
+@injectable()
+class TestGitLabApi extends GitLabApi {
+    // The suite makes over 100 live requests per minute without pacing. Share the queue across test containers.
+    private static readonly requests = new RateLimiterQueue(new RateLimiterMemory({ points: 4, duration: 3 }));
+
+    override async create(userOrToken: User | string) {
+        await TestGitLabApi.requests.removeTokens(1);
+        return super.create(userOrToken);
+    }
+}
+
+@suite(timeout(15000), retries(2), skip(ifEnvVarNotSet("GITPOD_TEST_TOKEN_GITLAB")))
 class TestGitlabContextParser {
     protected parser: GitlabContextParser;
     protected user: User;
@@ -30,7 +42,7 @@ class TestGitlabContextParser {
         container.load(
             new ContainerModule((bind, unbind, isBound, rebind) => {
                 bind(GitlabContextParser).toSelf().inSingletonScope();
-                bind(GitLabApi).toSelf().inSingletonScope();
+                bind(GitLabApi).to(TestGitLabApi).inSingletonScope();
                 bind(AuthProviderParams).toConstantValue(TestGitlabContextParser.AUTH_HOST_CONFIG);
                 bind(GitLabTokenHelper).toSelf().inSingletonScope();
                 bind(TokenProvider).toConstantValue(<TokenProvider>{
