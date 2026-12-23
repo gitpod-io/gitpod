@@ -369,12 +369,15 @@ func (s *IDEMetricsServer) Start() error {
 	log.WithField("port", s.config.Server.Port).Info("started ide metrics server")
 	m := cmux.New(l)
 	grpcMux := m.MatchWithWriters(cmux.HTTP2MatchHeaderFieldSendSettings("content-type", "application/grpc"))
-	restMux := grpcruntime.NewServeMux(grpcruntime.WithIncomingHeaderMatcher(func(key string) (string, bool) {
-		if strings.ToLower(key) == ClientHeaderField {
-			return ClientHeaderField, true
-		}
-		return grpcruntime.DefaultHeaderMatcher(key)
-	}))
+	restMux := grpcruntime.NewServeMux(
+		grpcruntime.WithDisableHTTPMethodOverride(),
+		grpcruntime.WithIncomingHeaderMatcher(func(key string) (string, bool) {
+			if strings.ToLower(key) == ClientHeaderField {
+				return ClientHeaderField, true
+			}
+			return grpcruntime.DefaultHeaderMatcher(key)
+		}),
+	)
 
 	var opts []grpc.ServerOption
 	var unaryInterceptors []grpc.UnaryServerInterceptor

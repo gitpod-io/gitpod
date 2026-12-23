@@ -1419,7 +1419,7 @@ func startAPIEndpoint(
 	)
 
 	m := cmux.New(l)
-	restMux := grpcruntime.NewServeMux()
+	restMux := grpcruntime.NewServeMux(grpcruntime.WithDisableHTTPMethodOverride())
 	grpcMux := m.MatchWithWriters(cmux.HTTP2MatchHeaderFieldSendSettings("content-type", "application/grpc"))
 	grpcServer := grpc.NewServer(opts...)
 	grpcEndpoint := fmt.Sprintf("localhost:%d", cfg.APIEndpointPort)
