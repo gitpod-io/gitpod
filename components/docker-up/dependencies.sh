@@ -21,7 +21,9 @@ build_docker_compose() {
 
   (
     cd "${compose_dir}"
+    # Keep Compose v2 and rebuild it with the fix for GHSA-6gx8-r37x-4vw8.
     go mod edit \
+      -require=github.com/grpc-ecosystem/grpc-gateway/v2@v2.29.0 \
       -require=golang.org/x/crypto@v0.52.0 \
       -require=golang.org/x/net@v0.60.0 \
       -require=google.golang.org/grpc@v1.79.3
