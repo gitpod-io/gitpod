@@ -2,7 +2,7 @@
 # Licensed under the GNU Affero General Public License (AGPL).
 # See License.AGPL.txt in the project root for license information.
 
-FROM cgr.dev/chainguard/helm:latest@sha256:01e6ba9201a0b52571c24fa2c9f95a5b324fb2d1727c8866ca1d1d2999177933
+FROM cgr.dev/chainguard/helm:latest@sha256:34797027ffe3e46c689dfd2eb5d465b445ed42023c35179d31999da2d68c0c70
 
 COPY install-installer--app/installer install-installer--app/provenance-bundle.jsonl /app/
 
